@@ -5,7 +5,7 @@ struct CleanMacApp: App {
     @StateObject private var model = AppModel()
 
     var body: some Scene {
-        MenuBarExtra("Clean", systemImage: "wand.and.stars") {
+        MenuBarExtra("Desktop Cleaner", systemImage: "wand.and.stars") {
             MenuContent()
                 .environmentObject(model)
         }

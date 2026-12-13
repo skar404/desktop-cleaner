@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds clean.app, signs it with Developer ID, notarizes it, and zips it for a GitHub Release.
+# Builds Desktop Cleaner.app, signs it with Developer ID, notarizes it, and zips it for a GitHub Release.
 #
 # Notarization uses the Apple ID signed in to Xcode (Settings → Accounts).
 #
@@ -16,7 +16,7 @@ TEAM_ID=$(awk -F' = ' '/ DEVELOPMENT_TEAM /{print $2; exit}' <<<"$settings")
 BUILD=build/release
 ARCHIVE="$BUILD/clean.xcarchive"
 EXPORT="$BUILD/export"
-APP="$EXPORT/clean.app"
+APP="$EXPORT/Desktop Cleaner.app"
 ZIP="dist/DesktopCleaner-$VERSION.zip"
 
 rm -rf "$BUILD" && mkdir -p "$BUILD" dist
