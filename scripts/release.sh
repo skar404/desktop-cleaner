@@ -1,25 +1,22 @@
 #!/usr/bin/env bash
 # Builds clean.app, signs it with Developer ID, notarizes it, and zips it for a GitHub Release.
 #
-# Usage:
-#   NOTARY_PROFILE=<notarytool profile> scripts/release.sh
+# Notarization uses the Apple ID signed in to Xcode (Settings → Accounts).
 #
-# Create the profile once:
-#   xcrun notarytool store-credentials <profile> --apple-id <apple-id> --team-id <team-id>
+# Usage:
+#   scripts/release.sh
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-: "${NOTARY_PROFILE:?Set NOTARY_PROFILE to an xcrun notarytool profile name}"
-
-VERSION=$(xcodebuild -project clean.xcodeproj -target clean -showBuildSettings 2>/dev/null \
-  | awk -F' = ' '/ MARKETING_VERSION /{print $2; exit}')
-TEAM_ID=$(xcodebuild -project clean.xcodeproj -target clean -showBuildSettings 2>/dev/null \
-  | awk -F' = ' '/ DEVELOPMENT_TEAM /{print $2; exit}')
+settings=$(xcodebuild -project clean.xcodeproj -target clean -showBuildSettings 2>/dev/null)
+VERSION=$(awk -F' = ' '/ MARKETING_VERSION /{print $2; exit}' <<<"$settings")
+TEAM_ID=$(awk -F' = ' '/ DEVELOPMENT_TEAM /{print $2; exit}' <<<"$settings")
 
 BUILD=build/release
 ARCHIVE="$BUILD/clean.xcarchive"
 EXPORT="$BUILD/export"
+APP="$EXPORT/clean.app"
 ZIP="dist/DesktopCleaner-$VERSION.zip"
 
 rm -rf "$BUILD" && mkdir -p "$BUILD" dist
@@ -35,19 +32,26 @@ cat > "$BUILD/ExportOptions.plist" <<EOF
   <key>method</key><string>developer-id</string>
   <key>teamID</key><string>$TEAM_ID</string>
   <key>signingStyle</key><string>automatic</string>
+  <key>destination</key><string>upload</string>
 </dict>
 </plist>
 EOF
 
+# Sign and upload to the notary service.
 xcodebuild -exportArchive -archivePath "$ARCHIVE" \
-  -exportOptionsPlist "$BUILD/ExportOptions.plist" -exportPath "$EXPORT"
+  -exportOptionsPlist "$BUILD/ExportOptions.plist" -exportPath "$BUILD/upload" \
+  -allowProvisioningUpdates
 
-APP="$EXPORT/clean.app"
+# Wait for notarization, then export the stapled app.
+for _ in $(seq 1 60); do
+  if xcodebuild -exportNotarizedApp -archivePath "$ARCHIVE" -exportPath "$EXPORT" >"$BUILD/notarized.log" 2>&1; then
+    break
+  fi
+  sleep 15
+done
+[[ -d "$APP" ]] || { cat "$BUILD/notarized.log"; echo "Notarization did not finish" >&2; exit 1; }
 
-# Notarize the zip, then staple the ticket to the .app.
-ditto -c -k --keepParent "$APP" "$BUILD/notarize.zip"
-xcrun notarytool submit "$BUILD/notarize.zip" --keychain-profile "$NOTARY_PROFILE" --wait
-xcrun stapler staple "$APP"
+xcrun stapler validate "$APP"
 spctl --assess --type execute --verbose "$APP"
 
 rm -f "$ZIP"
