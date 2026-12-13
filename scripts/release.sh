@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
-# Собирает, подписывает Developer ID, нотаризует и упаковывает clean.app в zip для GitHub Release.
+# Builds clean.app, signs it with Developer ID, notarizes it, and zips it for a GitHub Release.
 #
-# Использование:
-#   NOTARY_PROFILE=<профиль notarytool> scripts/release.sh
+# Usage:
+#   NOTARY_PROFILE=<notarytool profile> scripts/release.sh
 #
-# Профиль создаётся один раз:
-#   xcrun notarytool store-credentials <профиль> --apple-id <apple-id> --team-id <team-id>
+# Create the profile once:
+#   xcrun notarytool store-credentials <profile> --apple-id <apple-id> --team-id <team-id>
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-: "${NOTARY_PROFILE:?Задайте NOTARY_PROFILE — имя профиля xcrun notarytool}"
+: "${NOTARY_PROFILE:?Set NOTARY_PROFILE to an xcrun notarytool profile name}"
 
 VERSION=$(xcodebuild -project clean.xcodeproj -target clean -showBuildSettings 2>/dev/null \
   | awk -F' = ' '/ MARKETING_VERSION /{print $2; exit}')
@@ -44,7 +44,7 @@ xcodebuild -exportArchive -archivePath "$ARCHIVE" \
 
 APP="$EXPORT/clean.app"
 
-# Нотаризация: отправляем zip, затем прикрепляем тикет к .app.
+# Notarize the zip, then staple the ticket to the .app.
 ditto -c -k --keepParent "$APP" "$BUILD/notarize.zip"
 xcrun notarytool submit "$BUILD/notarize.zip" --keychain-profile "$NOTARY_PROFILE" --wait
 xcrun stapler staple "$APP"

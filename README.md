@@ -1,33 +1,33 @@
 # Desktop Cleaner
 
-Приложение для строки меню macOS: переносит всё с рабочего стола (или другой папки) в выбранную папку, раскладывая по месяцам или по дням. Файлы не удаляются, последнюю уборку можно отменить.
+A macOS menu bar app that moves everything off your desktop (or any other folder) into a folder you choose, grouped by month or by day. Files are never deleted, and you can undo the last clean.
 
-- Уборка вручную или фоновым агентом: каждый день или каждую неделю
-- Группировка: всё в одну папку, по месяцам (`YYYY-MM`) или по дням (`YYYY-MM-DD`)
-- Можно пропускать файлы с метками Finder
-- Отмена последней уборки, уведомления, автозапуск при входе
+- Clean manually or let the background agent clean every day or every week
+- Grouping: all into one folder, by month (`YYYY-MM`), or by day (`YYYY-MM-DD`)
+- Optionally skip items with Finder tags
+- Undo the last clean, notifications, launch at login
 
-Требуется macOS 15 Sequoia или новее.
+Requires macOS 15 Sequoia or later.
 
-## Установка
+## Install
 
 ```sh
 brew tap skar404/desktop-cleaner https://github.com/skar404/desktop-cleaner
 brew install --cask desktop-cleaner
 ```
 
-## Сборка
+## Build
 
-Откройте `clean.xcodeproj` в Xcode или выполните:
+Open `clean.xcodeproj` in Xcode, or run:
 
 ```sh
 xcodebuild -project clean.xcodeproj -scheme clean test
 ```
 
-## Релиз
+## Release
 
 ```sh
-NOTARY_PROFILE=<профиль notarytool> scripts/release.sh
+NOTARY_PROFILE=<notarytool profile> scripts/release.sh
 ```
 
-Скрипт собирает, подписывает Developer ID и нотаризует приложение, а затем печатает путь к zip и его sha256. Zip загружается в GitHub Release `v<версия>`, а `version` и `sha256` обновляются в `Casks/desktop-cleaner.rb`.
+The script builds the app, signs it with Developer ID, notarizes it, and prints the zip path and its sha256. Upload the zip to the GitHub Release `v<version>`, then update `version` and `sha256` in `Casks/desktop-cleaner.rb`.

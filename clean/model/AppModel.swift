@@ -4,16 +4,16 @@ import ServiceManagement
 import SwiftUI
 import UserNotifications
 
-/// Как раскладывать убранные файлы.
+/// How cleaned items are grouped.
 enum Grouping: String, Codable, CaseIterable, Identifiable {
     case none, byMonth, byDay
     var id: String { rawValue }
 
     var title: String {
         switch self {
-        case .none:    return "Всё в одну папку"
-        case .byMonth: return "По месяцам (YYYY-MM)"
-        case .byDay:   return "По дням (YYYY-MM-DD)"
+        case .none:    return "All in one folder"
+        case .byMonth: return "By month (YYYY-MM)"
+        case .byDay:   return "By day (YYYY-MM-DD)"
         }
     }
 
@@ -26,21 +26,21 @@ enum Grouping: String, Codable, CaseIterable, Identifiable {
     }
 }
 
-/// Как часто убирать автоматически.
+/// How often the agent cleans automatically.
 enum Frequency: String, Codable, CaseIterable, Identifiable {
     case daily, weekly
     var id: String { rawValue }
 
     var title: String {
         switch self {
-        case .daily:  return "Каждый день"
-        case .weekly: return "Каждую неделю"
+        case .daily:  return "Every day"
+        case .weekly: return "Every week"
         }
     }
 }
 
-/// Решение агента: пора ли убирать.
-/// daily — если последняя уборка была не сегодня; weekly — если прошло 7 дней и больше.
+/// The agent's decision: is it time to clean?
+/// daily: the last clean was not today; weekly: 7 or more days have passed.
 func shouldClean(lastRun: Date?, now: Date, frequency: Frequency, calendar: Calendar = .current) -> Bool {
     guard let lastRun else { return true }
     switch frequency {
@@ -63,13 +63,13 @@ struct CleanSettings: Codable {
     var grouping: Grouping = .byMonth
     var frequency: Frequency = .daily
     var skipTagged: Bool = true
-    /// Фоновый агент включён (кнопка «Запустить»).
+    /// The background agent is on (the "Start & Hide" button).
     var agentEnabled: Bool = false
 }
 
 @MainActor
 final class AppModel: ObservableObject {
-    /// Как часто агент проверяет, не пора ли убирать.
+    /// How often the agent checks whether it is time to clean.
     static let checkInterval: TimeInterval = 60 * 60
 
     @Published private(set) var settings: CleanSettings = AppModel.loadSettings()
@@ -146,7 +146,7 @@ final class AppModel: ObservableObject {
     @discardableResult
     func pickSourceFolder() -> Bool {
         let desktop = FileManager.default.homeDirectoryForCurrentUser.appending(path: "Desktop")
-        guard let url = BookmarkManager.pickFolder(panelTitle: "Какую папку убирать? Обычно это Рабочий стол.",
+        guard let url = BookmarkManager.pickFolder(panelTitle: "Which folder should be cleaned? Usually this is your Desktop.",
                                                    startingAt: sourceURL ?? desktop),
               let data = BookmarkManager.makeScopedBookmark(for: url) else { return false }
         update { $0.sourceBookmark = data }
@@ -157,7 +157,7 @@ final class AppModel: ObservableObject {
     @discardableResult
     func pickDestinationFolder() -> Bool {
         let documents = FileManager.default.homeDirectoryForCurrentUser.appending(path: "Documents")
-        guard let url = BookmarkManager.pickFolder(panelTitle: "Куда складывать убранные файлы?",
+        guard let url = BookmarkManager.pickFolder(panelTitle: "Where should cleaned items go?",
                                                    startingAt: destinationURL ?? documents),
               let data = BookmarkManager.makeScopedBookmark(for: url) else { return false }
         update { $0.destinationBookmark = data }
@@ -189,7 +189,7 @@ final class AppModel: ObservableObject {
                 try SMAppService.mainApp.unregister()
             }
         } catch {
-            notify("Не удалось изменить автозапуск", error.localizedDescription)
+            notify("Could not change launch at login", error.localizedDescription)
         }
         launchAtLogin = SMAppService.mainApp.status == .enabled
     }
@@ -209,7 +209,7 @@ final class AppModel: ObservableObject {
     private func agentTick() {
         guard settings.agentEnabled,
               shouldClean(lastRun: lastRun, now: Date(), frequency: settings.frequency) else { return }
-        // Агент не показывает диалоги: без выбранных папок просто ждёт.
+        // The agent never shows dialogs: without chosen folders it just waits.
         guard sourceURL != nil, destinationURL != nil else { return }
         cleanNow()
     }
@@ -230,13 +230,13 @@ final class AppModel: ObservableObject {
             lastRun = now
             UserDefaults.standard.set(now, forKey: DefaultsKey.lastRun)
             if moves.isEmpty {
-                notify("Уже чисто", "Переносить нечего.")
+                notify("Already clean", "Nothing to move.")
             } else {
                 saveMoves(moves)
-                notify("Уборка завершена", "Перенесено объектов: \(moves.count)")
+                notify("Clean finished", "Items moved: \(moves.count)")
             }
         } catch {
-            notify("Ошибка уборки", error.localizedDescription)
+            notify("Clean failed", error.localizedDescription)
         }
     }
 
@@ -245,7 +245,7 @@ final class AppModel: ObservableObject {
         guard !moves.isEmpty else { return }
         let undone = cleaner.undo(moves)
         saveMoves([])
-        notify("Уборка отменена", "Возвращено объектов: \(undone) из \(moves.count)")
+        notify("Clean undone", "Items restored: \(undone) of \(moves.count)")
     }
 
     private func notify(_ title: String, _ body: String) {

@@ -1,15 +1,15 @@
 import AppKit
 import Foundation
 
-/// Работа с security-scoped bookmarks: выбор папки, сохранение и восстановление доступа в Sandbox.
+/// Security-scoped bookmarks: choosing folders and keeping sandbox access to them.
 enum BookmarkManager {
 
-    /// Показывает NSOpenPanel для выбора одной папки.
+    /// Shows an NSOpenPanel for choosing a single folder.
     @MainActor
     static func pickFolder(panelTitle: String, startingAt directory: URL? = nil) -> URL? {
         let panel = NSOpenPanel()
         panel.message = panelTitle
-        panel.prompt = "Выбрать"
+        panel.prompt = "Choose"
         panel.canChooseFiles = false
         panel.canChooseDirectories = true
         panel.canCreateDirectories = true
@@ -25,8 +25,8 @@ enum BookmarkManager {
                               relativeTo: nil)
     }
 
-    /// Восстанавливает URL из закладки и открывает к нему доступ.
-    /// `isStale == true` означает, что закладку нужно пересоздать.
+    /// Resolves a bookmark and starts accessing its URL.
+    /// `isStale == true` means the bookmark should be recreated.
     static func resolve(scopedBookmark data: Data) -> (url: URL, isStale: Bool)? {
         var isStale = false
         guard let url = try? URL(resolvingBookmarkData: data,

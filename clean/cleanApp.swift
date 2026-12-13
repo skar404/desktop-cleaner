@@ -22,33 +22,33 @@ private struct MenuContent: View {
     @Environment(\.openSettings) private var openSettings
 
     var body: some View {
-        Button("Убрать сейчас") { model.cleanNow() }
+        Button("Clean Now") { model.cleanNow() }
             .keyboardShortcut("k")
 
         if model.canUndoLastRun {
-            Button("Отменить последнюю уборку") { model.undoLastRun() }
+            Button("Undo Last Clean") { model.undoLastRun() }
         }
 
-        Button("Открыть папку с убранным") { model.openDestinationFolder() }
+        Button("Open Cleaned Items Folder") { model.openDestinationFolder() }
             .disabled(model.destinationURL == nil)
 
         Divider()
 
-        Text(model.lastRun.map { "Последняя уборка: \($0.formatted(date: .abbreviated, time: .shortened))" }
-             ?? "Ещё не убирали")
+        Text(model.lastRun.map { "Last clean: \($0.formatted(date: .abbreviated, time: .shortened))" }
+             ?? "Not cleaned yet")
         Text(model.settings.agentEnabled
-             ? "Агент: \(model.settings.frequency.title.lowercased())"
-             : "Агент остановлен")
+             ? "Agent: \(model.settings.frequency.title.lowercased())"
+             : "Agent stopped")
 
         Divider()
 
-        Button("Настройки…") {
+        Button("Settings…") {
             NSApp.activate()
             openSettings()
         }
         .keyboardShortcut(",")
 
-        Button("Выход") { NSApp.terminate(nil) }
+        Button("Quit") { NSApp.terminate(nil) }
             .keyboardShortcut("q")
     }
 }

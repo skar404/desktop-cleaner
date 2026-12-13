@@ -1,16 +1,16 @@
 import Foundation
 
-/// Описание одной перемещённой сущности (для Undo).
+/// One moved item (used for undo).
 struct MoveRecord: Codable, Equatable {
     let fromPath: String
     let toPath: String
 }
 
-/// Основной сервис «уборки».
+/// Moves items out of the source folder.
 struct DesktopCleaner {
 
-    /// Переносит элементы из `sourceFolder` в `destinationRoot` (в подпапку по дате, если задана группировка).
-    /// Возвращает список выполненных перемещений.
+    /// Moves items from `sourceFolder` into `destinationRoot` (into a dated subfolder when grouping is set).
+    /// Returns the moves that were made.
     func clean(sourceFolder: URL,
                destinationRoot: URL,
                grouping: Grouping,
@@ -24,7 +24,7 @@ struct DesktopCleaner {
         let destPath = destinationRoot.standardizedFileURL.resolvingSymlinksInPath().path
 
         let candidates = items.filter { item in
-            // Не переносим папку назначения и папку, внутри которой она лежит.
+            // Never move the destination folder or a folder that contains it.
             let path = item.standardizedFileURL.resolvingSymlinksInPath().path
             if destPath == path || destPath.hasPrefix(path + "/") { return false }
             if skipTagged {
@@ -50,7 +50,7 @@ struct DesktopCleaner {
         return moves
     }
 
-    /// Возвращает перемещённые элементы на место. Возвращает число успешно возвращённых.
+    /// Moves items back. Returns how many were restored.
     func undo(_ moves: [MoveRecord]) -> Int {
         let fm = FileManager.default
         var undone = 0
@@ -66,7 +66,7 @@ struct DesktopCleaner {
         return undone
     }
 
-    /// Папка назначения: корень, YYYY-MM или YYYY-MM-DD.
+    /// Target folder: the root, YYYY-MM, or YYYY-MM-DD.
     private func makeTargetFolder(in root: URL, for date: Date, grouping: Grouping) throws -> URL {
         guard let format = grouping.dateFormat else { return root }
         let formatter = DateFormatter()
@@ -78,7 +78,7 @@ struct DesktopCleaner {
         return target
     }
 
-    /// Если имя занято — добавляет суффикс " (n)".
+    /// Adds a " (n)" suffix when the name is taken.
     private func uniquedDestination(for src: URL, in folder: URL, fileManager: FileManager) -> URL {
         var candidate = folder.appending(path: src.lastPathComponent)
         let ext = src.pathExtension

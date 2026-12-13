@@ -1,12 +1,12 @@
 import SwiftUI
 
-/// Окно настроек с тремя вкладками, как в оригинале: Статус, Настройки, Инфо.
+/// Settings window with three tabs: Status, Settings, Info.
 struct PreferencesView: View {
     var body: some View {
         TabView {
-            Tab("Статус", systemImage: "power") { StatusTab() }
-            Tab("Настройки", systemImage: "gearshape") { SettingsTab() }
-            Tab("Инфо", systemImage: "info.circle") { InfoTab() }
+            Tab("Status", systemImage: "power") { StatusTab() }
+            Tab("Settings", systemImage: "gearshape") { SettingsTab() }
+            Tab("Info", systemImage: "info.circle") { InfoTab() }
         }
         .frame(width: 480)
     }
@@ -18,29 +18,29 @@ private struct StatusTab: View {
     var body: some View {
         Form {
             Section {
-                LabeledContent("Агент") {
-                    Text(model.settings.agentEnabled ? "Работает" : "Остановлен")
+                LabeledContent("Agent") {
+                    Text(model.settings.agentEnabled ? "Running" : "Stopped")
                         .foregroundStyle(model.settings.agentEnabled ? .green : .secondary)
                 }
-                LabeledContent("Последняя уборка") {
-                    Text(model.lastRun?.formatted(date: .abbreviated, time: .shortened) ?? "Ещё не было")
+                LabeledContent("Last clean") {
+                    Text(model.lastRun?.formatted(date: .abbreviated, time: .shortened) ?? "Never")
                 }
             }
             Section {
                 HStack {
                     if model.settings.agentEnabled {
-                        Button("Остановить") { model.setAgentEnabled(false) }
+                        Button("Stop") { model.setAgentEnabled(false) }
                     } else {
-                        Button("Запустить и скрыть") {
+                        Button("Start & Hide") {
                             model.setAgentEnabled(true)
                             NSApp.keyWindow?.close()
                         }
                         .keyboardShortcut(.defaultAction)
                     }
-                    Button("Убрать сейчас") { model.cleanNow() }
+                    Button("Clean Now") { model.cleanNow() }
                     Spacer()
                     if model.canUndoLastRun {
-                        Button("Отменить последнюю") { model.undoLastRun() }
+                        Button("Undo Last Clean") { model.undoLastRun() }
                     }
                 }
             }
@@ -54,21 +54,21 @@ private struct SettingsTab: View {
 
     var body: some View {
         Form {
-            Section("Папки") {
-                folderRow("Что убирать", url: model.sourceURL) { model.pickSourceFolder() }
-                folderRow("Куда складывать", url: model.destinationURL) { model.pickDestinationFolder() }
+            Section("Folders") {
+                folderRow("Folder to clean", url: model.sourceURL) { model.pickSourceFolder() }
+                folderRow("Folder for cleaned items", url: model.destinationURL) { model.pickDestinationFolder() }
             }
-            Section("Уборка") {
-                Picker("Группировать", selection: binding(\.grouping, model.setGrouping)) {
+            Section("Cleaning") {
+                Picker("Group items", selection: binding(\.grouping, model.setGrouping)) {
                     ForEach(Grouping.allCases) { Text($0.title).tag($0) }
                 }
-                Picker("Частота", selection: binding(\.frequency, model.setFrequency)) {
+                Picker("Clean frequency", selection: binding(\.frequency, model.setFrequency)) {
                     ForEach(Frequency.allCases) { Text($0.title).tag($0) }
                 }
-                Toggle("Пропускать файлы с метками", isOn: binding(\.skipTagged, model.setSkipTagged))
+                Toggle("Skip items with tags", isOn: binding(\.skipTagged, model.setSkipTagged))
             }
             Section {
-                Toggle("Запускать при входе в систему", isOn: Binding(
+                Toggle("Launch at login", isOn: Binding(
                     get: { model.launchAtLogin },
                     set: { model.setLaunchAtLogin($0) }
                 ))
@@ -80,11 +80,11 @@ private struct SettingsTab: View {
     private func folderRow(_ title: String, url: URL?, pick: @escaping () -> Void) -> some View {
         LabeledContent(title) {
             HStack {
-                Text(url.map { ($0.path as NSString).abbreviatingWithTildeInPath } ?? "Не выбрано")
+                Text(url.map { ($0.path as NSString).abbreviatingWithTildeInPath } ?? "Not selected")
                     .foregroundStyle(url == nil ? .secondary : .primary)
                     .lineLimit(1)
                     .truncationMode(.middle)
-                Button("Выбрать…", action: pick)
+                Button("Choose…", action: pick)
             }
         }
     }
@@ -97,9 +97,9 @@ private struct SettingsTab: View {
 private struct InfoTab: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Когда агент запущен, он раз в час проверяет, не пора ли убирать: при ежедневной уборке — наступил ли новый день, при еженедельной — прошло ли 7 дней с прошлой уборки. Проверка выполняется и после выхода Mac из сна, поэтому пропущенная уборка состоится при первой возможности.")
-            Text("Файлы не удаляются, а переносятся в выбранную папку: все в одну, по месяцам или по дням. Последнюю уборку можно отменить из меню.")
-            Text("Файлы с метками Finder можно оставлять на месте.")
+            Text("While the agent is running, it checks once an hour whether it is time to clean: for daily cleaning, whether a new day has started; for weekly cleaning, whether 7 days have passed since the last clean. It also checks when your Mac wakes from sleep, so a missed clean happens as soon as possible.")
+            Text("Files are never deleted. They are moved into the folder you choose: all into one folder, grouped by month, or grouped by day. You can undo the last clean from the menu.")
+            Text("Items with Finder tags can be left in place.")
         }
         .foregroundStyle(.secondary)
         .padding(20)
