@@ -7,7 +7,7 @@ cask "desktop-cleaner" do
   desc "Menu bar app that moves files off the desktop into dated folders"
   homepage "https://github.com/skar404/desktop-cleaner"
 
-  depends_on macos: ">= :sequoia"
+  depends_on macos: :sequoia
 
   app "clean.app"
 
