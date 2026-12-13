@@ -27,7 +27,7 @@ xcodebuild -project clean.xcodeproj -scheme clean test
 ## Release
 
 ```sh
-NOTARY_PROFILE=<notarytool profile> scripts/release.sh
+scripts/release.sh
 ```
 
-The script builds the app, signs it with Developer ID, notarizes it, and prints the zip path and its sha256. Upload the zip to the GitHub Release `v<version>`, then update `version` and `sha256` in `Casks/desktop-cleaner.rb`.
+The script builds the app, signs it with Developer ID, notarizes it with the Apple ID signed in to Xcode, and prints the zip path and its sha256. Upload the zip to the GitHub Release `v<version>`, then update `version` and `sha256` in `Casks/desktop-cleaner.rb`.
