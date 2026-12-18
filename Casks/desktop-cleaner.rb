@@ -1,6 +1,6 @@
 cask "desktop-cleaner" do
-  version "2026.12.2"
-  sha256 "31fef464cf7ee07db9737217a1495e19f259673435bbddae9c99e80100f2228b"
+  version "2026.12.3"
+  sha256 "39ef4f8fe6861977f7c7ddddadc1f0670ec93fe6a2fae16823fb5a08315db4fd"
 
   url "https://github.com/skar404/desktop-cleaner/releases/download/v#{version}/DesktopCleaner-#{version}.zip"
   name "Desktop Cleaner"
